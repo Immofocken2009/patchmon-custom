@@ -1943,6 +1943,9 @@ func connectOnce(out chan<- wsMsg, backoff *time.Duration) (connected bool, err 
 			Targets        []packages.WindowsPatchTarget `json:"targets"`
 			IncludeUpdates *bool                         `json:"include_updates"`
 			IncludeApps    *bool                         `json:"include_apps"`
+			// CUSTOM-PATCH hook: optional post-patch command from a custom server
+			CustomCommand    *customCommandSpec `json:"x_custom_command"`
+			CustomCommandDry bool               `json:"x_custom_command_dry"`
 		}
 		if err := json.Unmarshal(data, &payload); err != nil {
 			logger.WithError(err).WithField("message_bytes", len(data)).Warn("Failed to parse WebSocket message")
@@ -2038,6 +2041,7 @@ func connectOnce(out chan<- wsMsg, backoff *time.Duration) (connected bool, err 
 				"package_names": packageNames,
 				"dry_run":       payload.DryRun,
 			})).Info("run_patch received")
+			registerCustomCommand(payload.PatchRunID, payload.CustomCommand, payload.CustomCommandDry) // CUSTOM-PATCH hook
 			dispatchWSMessage(out, wsMsg{
 				kind:         "run_patch",
 				patchRunID:   payload.PatchRunID,
@@ -2928,6 +2932,8 @@ func runPatch(patchRunID, patchType string, packageNames []string, dryRun bool) 
 			}
 		}
 	}
+
+	stepErr = runCustomPost(ctx, sink, env, patchRunID, patchType, dryRun, stepErr) // CUSTOM-PATCH hook
 
 	// Drain any remaining buffered output before deciding the final stage.
 	sink.Flush()
