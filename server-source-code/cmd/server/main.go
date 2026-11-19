@@ -14,6 +14,7 @@ import (
 	"github.com/PatchMon/PatchMon/server-source-code/internal/agentregistry"
 	"github.com/PatchMon/PatchMon/server-source-code/internal/config"
 	hostctx "github.com/PatchMon/PatchMon/server-source-code/internal/context"
+	"github.com/PatchMon/PatchMon/server-source-code/internal/custompatch"
 	"github.com/PatchMon/PatchMon/server-source-code/internal/database"
 	"github.com/PatchMon/PatchMon/server-source-code/internal/logger"
 	"github.com/PatchMon/PatchMon/server-source-code/internal/migrate"
@@ -74,6 +75,7 @@ func main() {
 		fatal(bootstrapSlog, "database", err)
 	}
 	defer db.Close()
+	custompatch.SetDefaultDB(db) // CUSTOM-PATCH hook
 
 	// Resolve config (env -> DB -> default) and create real logger
 	settingsStore := store.NewSettingsStore(db)

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/PatchMon/PatchMon/server-source-code/internal/agentregistry"
+	"github.com/PatchMon/PatchMon/server-source-code/internal/custompatch"
 	hostctx "github.com/PatchMon/PatchMon/server-source-code/internal/context"
 	"github.com/PatchMon/PatchMon/server-source-code/internal/database"
 	"github.com/PatchMon/PatchMon/server-source-code/internal/db"
@@ -855,7 +856,9 @@ func (h *RunPatchHandler) ProcessTask(ctx context.Context, t *asynq.Task) error 
 			return nil
 		}
 	}
-	msg, err := json.Marshal(buildRunPatchMessage(p, run, windows, pending))
+	runMsg := buildRunPatchMessage(p, run, windows, pending)
+	custompatch.DecorateRunPatch(ctx, runMsg, custompatch.DispatchParams{HostID: p.HostID, RunID: p.PatchRunID, DryRun: p.DryRun, Windows: windows}, h.log) // CUSTOM-PATCH hook
+	msg, err := json.Marshal(runMsg)
 	if err != nil {
 		return err
 	}
