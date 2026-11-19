@@ -4,8 +4,9 @@
 # replaced. Base image, entrypoint, user, ssg-content, healthcheck and every
 # other path stay exactly as upstream ships them, so there is nothing here that
 # an upstream change to docker/server.Dockerfile can silently break.
+# Build context is custom/.build (see custom/scripts/build.sh).
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 ARG TARGETARCH
-COPY --chmod=755 custom/.build/server/patchmon-server-linux-${TARGETARCH} /app/patchmon-server
-COPY --chmod=755 custom/.build/agents/ /app/agents/
+COPY --chmod=755 server/patchmon-server-linux-${TARGETARCH} /app/patchmon-server
+COPY --chmod=755 agents/ /app/agents/

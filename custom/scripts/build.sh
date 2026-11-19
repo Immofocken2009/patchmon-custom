@@ -82,7 +82,7 @@ docker run --rm -v "$ROOT":/src -v pm-gocache:/go -w /src \
 
 echo "==> image"
 docker pull "$BASE_IMAGE" >/dev/null
-docker build -f custom/Dockerfile.overlay --build-arg BASE_IMAGE="$BASE_IMAGE" -t "${IMAGE}:${TAG}" .
+docker build -f custom/Dockerfile.overlay --build-arg BASE_IMAGE="$BASE_IMAGE" -t "${IMAGE}:${TAG}" custom/.build
 
 if [ "$PUSH" = "true" ]; then
   docker push "${IMAGE}:${TAG}"
