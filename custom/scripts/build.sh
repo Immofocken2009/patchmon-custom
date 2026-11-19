@@ -35,7 +35,7 @@ done
 printf '%s' "$CUSTOM_BUILD" | grep -qE '^[0-9]+$' || die "--custom-build must be a number"
 
 # Nearest official upstream tag below HEAD (vX.Y.Z only).
-UP_TAG="$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || true)"
+UP_TAG="$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude '*-custom*' 2>/dev/null || true)"
 [ -n "$UP_TAG" ] || die "no upstream tag found. Run: git fetch upstream --tags"
 UPSTREAM_VERSION="${UP_TAG#v}"
 printf '%s' "$UPSTREAM_VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' || die "unexpected tag $UP_TAG"
@@ -82,7 +82,9 @@ docker run --rm -v "$ROOT":/src -v pm-gocache:/go -w /src \
 
 echo "==> image"
 docker pull "$BASE_IMAGE" >/dev/null
-docker build -f custom/Dockerfile.overlay --build-arg BASE_IMAGE="$BASE_IMAGE" -t "${IMAGE}:${TAG}" custom/.build
+LABELS=(--label "org.opencontainers.image.version=${TAG}" --label "org.opencontainers.image.base.name=${BASE_IMAGE}")
+[ -n "${GITHUB_REPOSITORY:-}" ] && LABELS+=(--label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}")
+docker build -f custom/Dockerfile.overlay --build-arg BASE_IMAGE="$BASE_IMAGE" "${LABELS[@]}" -t "${IMAGE}:${TAG}" custom/.build
 
 if [ "$PUSH" = "true" ]; then
   docker push "${IMAGE}:${TAG}"

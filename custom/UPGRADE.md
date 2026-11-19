@@ -6,7 +6,7 @@
    - exit 2: rebase conflict, resolve by hand (usually one of the hook lines).
    - exit 3: checks failed.
 2. `git switch custom/<tag>` and build: `custom/scripts/build.sh --custom-build 1 --image ghcr.io/<you>/patchmon-server`
-   (add `--push`, CI does this on tags).
+   (add `--push`). CI does the same when you push a tag `custom-<upstream version>-<build>`, e.g. `git tag custom-2.1.9-1 && git push origin custom-2.1.9-1`; the image lands in `ghcr.io/<you>/patchmon-server:<upstream>-custom.<build>`.
 3. On the server:
    ```bash
    cd /opt/patchmon

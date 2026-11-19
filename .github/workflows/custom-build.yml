@@ -1,8 +1,10 @@
 name: custom-build
-# Builds the overlay image on tags like v2.1.8-custom.1 and pushes it to GHCR.
+# Builds the overlay image on tags like custom-2.1.8-1 (<upstream version>-<build>)
+# and pushes it to GHCR. The tag deliberately does NOT start with "v": upstream
+# workflows (docker.yml) fire on v* tags and must not run for custom builds.
 on:
   push:
-    tags: ["v[0-9]+.[0-9]+.[0-9]+-custom.[0-9]+"]
+    tags: ["custom-[0-9]*.[0-9]*.[0-9]*-[0-9]*"]
   workflow_dispatch:
     inputs:
       custom_build:
@@ -31,6 +33,6 @@ jobs:
       - name: Build and push
         run: |
           N="${{ github.event.inputs.custom_build }}"
-          if [ -z "$N" ]; then N="${GITHUB_REF_NAME##*-custom.}"; fi
+          if [ -z "$N" ]; then N="${GITHUB_REF_NAME##*-}"; fi
           IMAGE="ghcr.io/$(echo "${{ github.repository_owner }}" | tr 'A-Z' 'a-z')/patchmon-server"
           custom/scripts/build.sh --custom-build "$N" --image "$IMAGE" --push
