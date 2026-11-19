@@ -1,0 +1,8 @@
+# count  file   (number of CUSTOM-PATCH hook markers expected; checked by verify-hooks.sh)
+3 agent-source-code/cmd/patchmon-agent/commands/serve.go
+2 frontend/src/pages/HostDetail.jsx
+6 frontend/src/pages/Hosts.jsx
+2 frontend/src/pages/patching/RunDetail.jsx
+1 server-source-code/cmd/server/main.go
+1 server-source-code/internal/queue/jobs.go
+1 server-source-code/internal/server/router.go

@@ -1,0 +1,11 @@
+# Thin overlay on top of the OFFICIAL PatchMon server image.
+#
+# Only the server binary (frontend embedded) and the Linux agent binaries are
+# replaced. Base image, entrypoint, user, ssg-content, healthcheck and every
+# other path stay exactly as upstream ships them, so there is nothing here that
+# an upstream change to docker/server.Dockerfile can silently break.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG TARGETARCH
+COPY --chmod=755 custom/.build/server/patchmon-server-linux-${TARGETARCH} /app/patchmon-server
+COPY --chmod=755 custom/.build/agents/ /app/agents/
