@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/PatchMon/PatchMon/server-source-code/internal/agentregistry"
 	"github.com/PatchMon/PatchMon/server-source-code/internal/custompatch"
 	"github.com/PatchMon/PatchMon/server-source-code/internal/database"
 	"github.com/PatchMon/PatchMon/server-source-code/internal/middleware"
@@ -21,15 +22,20 @@ var idPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 const maxBulkHosts = 500
 
 type api struct {
-	dbp   database.DBProvider
-	audit *store.AuditLogsStore
+	dbp     database.DBProvider
+	audit   *store.AuditLogsStore
+	agents  agentMessenger
+	reboots *rebootGuard
 }
 
 // Mount registers the routes below /custom on r (must be the authenticated group).
 // Reading and writing need can_manage_patching; setting a command additionally
 // needs can_manage_settings, because a command runs as root on the host.
-func Mount(r chi.Router, dbp database.DBProvider, perms *store.PermissionsStore, audit *store.AuditLogsStore) {
-	a := &api{dbp: dbp, audit: audit}
+func Mount(r chi.Router, dbp database.DBProvider, perms *store.PermissionsStore, audit *store.AuditLogsStore, agents *agentregistry.Registry) {
+	a := &api{dbp: dbp, audit: audit, reboots: &rebootGuard{}}
+	if agents != nil {
+		a.agents = agents
+	}
 	patching := middleware.RequirePermission("can_manage_patching", perms)
 	settings := middleware.RequirePermission("can_manage_settings", perms)
 
@@ -37,6 +43,7 @@ func Mount(r chi.Router, dbp database.DBProvider, perms *store.PermissionsStore,
 		r.With(patching).Get("/hosts/{hostId}/patch-command", a.getHost)
 		r.With(patching, settings).Put("/hosts/{hostId}/patch-command", a.putHost)
 		r.With(patching, settings).Delete("/hosts/{hostId}/patch-command", a.deleteHost)
+		r.With(patching, settings).Post("/hosts/{hostId}/reboot", a.rebootHost)
 		r.With(patching).Get("/patch-commands", a.listHosts)
 		r.With(patching).Get("/patching/runs/{runId}/command", a.getRun)
 		r.With(patching, settings).Post("/patching/runs/{runId}/command/rearm", a.rearm)
@@ -72,6 +79,17 @@ func actor(r *http.Request) string {
 	return id
 }
 
+// recordResult writes a host-level audit entry with an explicit outcome.
+func (a *api) recordResult(r *http.Request, event, hostID string, success bool, extra map[string]any) {
+	meta := map[string]any{"host_id": hostID}
+	for k, v := range extra {
+		meta[k] = v
+	}
+	_ = a.audit.Record(r.Context(), store.AuditEntry{
+		Event: event, ActorUserID: actor(r), IPAddress: r.RemoteAddr, Success: success, Metadata: meta,
+	})
+}
+
 func (a *api) record(r *http.Request, event, hostID, runID, command string, extra map[string]any) {
 	meta := map[string]any{"host_id": hostID}
 	if runID != "" {
@@ -98,6 +116,10 @@ type hostResponse struct {
 	UpdatedAt    *string `json:"updated_at,omitempty"`
 	AgentVersion *string `json:"agent_version"`
 	AgentCapable bool    `json:"agent_capable"`
+	// RebootCapable: the agent understands the reboot_host message.
+	RebootCapable bool    `json:"reboot_capable"`
+	FriendlyName  string  `json:"friendly_name,omitempty"`
+	KernelVersion *string `json:"kernel_version,omitempty"`
 }
 
 func buildHostResponse(hostID string, info *custompatch.HostInfo, cmd *custompatch.HostCmd) hostResponse {
@@ -105,6 +127,9 @@ func buildHostResponse(hostID string, info *custompatch.HostInfo, cmd *custompat
 	if info != nil {
 		resp.AgentVersion = info.AgentVersion
 		resp.AgentCapable = custompatch.IsCapableAgentVersion(info.AgentVersion)
+		resp.RebootCapable = custompatch.CanRebootAgentVersion(info.AgentVersion)
+		resp.FriendlyName = info.FriendlyName
+		resp.KernelVersion = info.KernelVersion
 	}
 	if cmd != nil {
 		resp.HasCommand = true

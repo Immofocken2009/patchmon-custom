@@ -8,6 +8,20 @@ built so that official updates keep working:
    **root** after that host's **next** patch run (one-shot, optionally persistent).
    In the bulk dialog every host gets its own command field.
 
+3. **Reboot host**: a "Reboot host" button on the Host detail page. Type-the-name
+   confirmation, Proxmox warning, audit log. The server refuses when the agent is
+   too old or offline, or a patch run is active; the agent re-checks all of that
+   itself, waits 5 seconds and then restarts the host.
+
+## Agent builds
+
+| Agent version | Adds |
+|---|---|
+| `2.1.9-custom.1` | post-patch command (`x_custom_command`) |
+| `2.1.9-custom.2` | `reboot_host` message |
+
+The server only offers a feature when the host's agent build supports it.
+
 ## How it stays upstream-compatible
 
 | Concern | Approach |
@@ -30,7 +44,7 @@ built so that official updates keep working:
 ## Security model
 
 A stored command is **root on the host**. Setting one requires
-`can_manage_patching` **and** `can_manage_settings`; every set/clear/claim/skip is
+`can_manage_patching` **and** `can_manage_settings` (the same applies to rebooting a host); every set/clear/claim/skip/reboot is
 written to the audit log with the command's SHA-256. The command text is never
 echoed into the run output (only its hash). There is deliberately no per-host
 opt-in file: anyone who controls PatchMon or its database gets root on every host

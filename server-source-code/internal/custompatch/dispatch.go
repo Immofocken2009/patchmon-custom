@@ -20,6 +20,7 @@ const (
 	EventClaimed = "custom_patch_command.claimed"
 	EventSkipped = "custom_patch_command.skipped"
 	EventRearmed = "custom_patch_command.rearmed"
+	EventReboot  = "custom_host.reboot_requested"
 )
 
 // MessageField is the run_patch websocket field carrying the command. A stock

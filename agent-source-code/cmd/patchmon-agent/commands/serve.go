@@ -1946,6 +1946,7 @@ func connectOnce(out chan<- wsMsg, backoff *time.Duration) (connected bool, err 
 			// CUSTOM-PATCH hook: optional post-patch command from a custom server
 			CustomCommand    *customCommandSpec `json:"x_custom_command"`
 			CustomCommandDry bool               `json:"x_custom_command_dry"`
+			RebootDelaySec   int                `json:"delay_s"` // CUSTOM-PATCH hook: reboot_host
 		}
 		if err := json.Unmarshal(data, &payload); err != nil {
 			logger.WithError(err).WithField("message_bytes", len(data)).Warn("Failed to parse WebSocket message")
@@ -2049,6 +2050,9 @@ func connectOnce(out chan<- wsMsg, backoff *time.Duration) (connected bool, err 
 				packageNames: packageNames,
 				dryRun:       payload.DryRun,
 			})
+		case "reboot_host": // CUSTOM-PATCH hook
+			logger.Info("reboot_host received")
+			go handleCustomReboot(payload.RebootDelaySec)
 		case "compliance_scan":
 			// Validate profile ID to prevent command injection
 			if err := validateProfileID(payload.ProfileID); err != nil {

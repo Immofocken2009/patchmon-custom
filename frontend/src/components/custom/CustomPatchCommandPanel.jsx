@@ -10,6 +10,7 @@ import {
 	customErrorMessage,
 	customPatchAPI,
 } from "../../utils/customPatchApi";
+import RebootHostButton from "./RebootHostButton";
 
 /**
  * Host detail panel: a command that runs as root on this host after the NEXT
@@ -92,6 +93,17 @@ export default function CustomPatchCommandPanel({ hostId }) {
 					<span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
 						{data.persistent ? "pending on every run" : "pending: next run"}
 					</span>
+				)}
+				{canEdit && (
+					<div className="ml-auto">
+						<RebootHostButton
+							hostId={hostId}
+							hostName={data.friendly_name}
+							kernelVersion={data.kernel_version}
+							capable={!!data.reboot_capable}
+							agentVersion={data.agent_version}
+						/>
+					</div>
 				)}
 			</div>
 

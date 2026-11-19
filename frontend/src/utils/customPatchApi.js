@@ -15,6 +15,8 @@ export const customPatchAPI = {
 		api.get("/custom/patch-commands", {
 			params: { host_ids: hostIds.join(",") },
 		}),
+	rebootHost: (hostId) =>
+		api.post(`/custom/hosts/${encodeURIComponent(hostId)}/reboot`),
 	getRunCommand: (runId) =>
 		api.get(`/custom/patching/runs/${encodeURIComponent(runId)}/command`),
 	rearmRunCommand: (runId) =>

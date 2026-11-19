@@ -5,17 +5,19 @@ import (
 	"strings"
 )
 
-// MinCustomBuild is the lowest "-custom.N" agent build that understands the
-// x_custom_command field of the run_patch message.
-const MinCustomBuild = 1
+// Agent build numbers ("-custom.N") at which a feature first exists. A stock
+// agent silently drops unknown websocket fields/messages, so the server must
+// know in advance and refuse to pretend that something happened.
+const (
+	MinCustomBuild = 1 // x_custom_command in run_patch
+	MinRebootBuild = 2 // reboot_host message
+)
 
-// IsCapableAgentVersion reports whether an agent version string such as
-// "2.1.9-custom.1" comes from this extension's agent. A stock agent silently
-// drops unknown run_patch fields, so the server must know in advance and refuse
-// to pretend that a command ran.
-func IsCapableAgentVersion(v *string) bool {
+// CustomBuild returns N for an agent version such as "2.1.9-custom.N", or 0 when
+// the version does not come from this extension's agent.
+func CustomBuild(v *string) int {
 	if v == nil {
-		return false
+		return 0
 	}
 	s := strings.TrimPrefix(strings.TrimSpace(*v), "v")
 	if i := strings.IndexByte(s, '+'); i >= 0 {
@@ -23,13 +25,22 @@ func IsCapableAgentVersion(v *string) bool {
 	}
 	i := strings.IndexByte(s, '-')
 	if i < 0 {
-		return false
+		return 0
 	}
 	pre := s[i+1:]
 	const prefix = "custom."
 	if !strings.HasPrefix(pre, prefix) {
-		return false
+		return 0
 	}
 	n, err := strconv.Atoi(strings.SplitN(pre[len(prefix):], ".", 2)[0])
-	return err == nil && n >= MinCustomBuild
+	if err != nil || n < 0 {
+		return 0
+	}
+	return n
 }
+
+// IsCapableAgentVersion reports whether the agent can run a custom command.
+func IsCapableAgentVersion(v *string) bool { return CustomBuild(v) >= MinCustomBuild }
+
+// CanRebootAgentVersion reports whether the agent understands reboot_host.
+func CanRebootAgentVersion(v *string) bool { return CustomBuild(v) >= MinRebootBuild }

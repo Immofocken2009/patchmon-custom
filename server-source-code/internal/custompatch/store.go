@@ -154,14 +154,33 @@ func GetRunCmd(ctx context.Context, db *database.DB, runID string) (*RunCmd, err
 
 // HostInfo is the little we need from the upstream hosts table.
 type HostInfo struct {
-	ID           string
-	AgentVersion *string
+	ID            string
+	AgentVersion  *string
+	ApiID         string
+	FriendlyName  string
+	KernelVersion *string
+}
+
+const hostInfoCols = `id, agent_version, api_id, friendly_name, kernel_version`
+
+func scanHostInfo(row pgx.Row, h *HostInfo) error {
+	var apiID, name *string
+	if err := row.Scan(&h.ID, &h.AgentVersion, &apiID, &name, &h.KernelVersion); err != nil {
+		return err
+	}
+	if apiID != nil {
+		h.ApiID = *apiID
+	}
+	if name != nil {
+		h.FriendlyName = *name
+	}
+	return nil
 }
 
 // GetHostInfo reads id and agent_version from the upstream hosts table (read only).
 func GetHostInfo(ctx context.Context, db *database.DB, hostID string) (*HostInfo, error) {
 	var h HostInfo
-	err := db.RawQueryRow(ctx, `SELECT id, agent_version FROM hosts WHERE id = $1`, hostID).Scan(&h.ID, &h.AgentVersion)
+	err := scanHostInfo(db.RawQueryRow(ctx, `SELECT `+hostInfoCols+` FROM hosts WHERE id = $1`, hostID), &h)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -177,14 +196,14 @@ func ListHostInfos(ctx context.Context, db *database.DB, hostIDs []string) (map[
 	if len(hostIDs) == 0 {
 		return out, nil
 	}
-	rows, err := db.Raw(ctx, `SELECT id, agent_version FROM hosts WHERE id = ANY($1)`, hostIDs)
+	rows, err := db.Raw(ctx, `SELECT `+hostInfoCols+` FROM hosts WHERE id = ANY($1)`, hostIDs)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		h := &HostInfo{}
-		if err := rows.Scan(&h.ID, &h.AgentVersion); err != nil {
+		if err := scanHostInfo(rows, h); err != nil {
 			return nil, err
 		}
 		out[h.ID] = h
