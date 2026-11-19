@@ -17,6 +17,7 @@ import {
 
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import RunCustomCommandInfo from "../../components/custom/RunCustomCommandInfo"; // CUSTOM-PATCH hook
 import {
 	PackageListDisplay,
 	PackageNameList,
@@ -813,6 +814,12 @@ const RunDetail = () => {
 									)}
 							</div>
 						</div>
+						{/* CUSTOM-PATCH hook: custom command attached to this run */}
+						<RunCustomCommandInfo
+							runId={run.id}
+							runStatus={run.status}
+							output={rawShell}
+						/>
 						<div className="flex-1 min-h-0 rounded-lg border border-secondary-700 dark:border-secondary-600 bg-[#0d1117] dark:bg-black overflow-hidden shadow-inner">
 							<pre
 								ref={outputRef}

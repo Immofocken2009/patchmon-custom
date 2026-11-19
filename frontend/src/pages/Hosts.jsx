@@ -34,11 +34,13 @@ import {
 	Trash2,
 	Wifi,
 	WifiOff,
+	Wrench,
 	X,
 } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AddHostWizard from "../components/AddHostWizard";
+import BulkPatchLauncher from "../components/custom/BulkPatchLauncher"; // CUSTOM-PATCH hook
 import HostStatusPills from "../components/HostStatusPills";
 import {
 	AgentVersionIndicators,
@@ -49,6 +51,7 @@ import InlineMultiGroupEdit from "../components/InlineMultiGroupEdit";
 import InlineToggle from "../components/InlineToggle";
 import ModalPortal from "../components/ui/ModalPortal";
 import Tooltip from "../components/ui/Tooltip";
+import { useAuth } from "../contexts/AuthContext"; // CUSTOM-PATCH hook
 import {
 	HOSTS_SORT_FIELDS,
 	useHostsUrlFilters,
@@ -147,6 +150,8 @@ const Hosts = () => {
 	});
 	const [searchParams, setSearchParams] = useSearchParams();
 	const navigate = useNavigate();
+	const { canManagePatching } = useAuth(); // CUSTOM-PATCH hook
+	const [showBulkPatch, setShowBulkPatch] = useState(false); // CUSTOM-PATCH hook
 
 	// Single 60s tick for the whole table — every row's "Uptime" cell reads
 	// from this so we don't spawn N intervals on N rows.
@@ -1920,6 +1925,18 @@ const Hosts = () => {
 									<span className="hidden sm:inline">Fetch Reports</span>
 									<span className="sm:hidden">Fetch</span>
 								</button>
+								{canManagePatching() && ( // CUSTOM-PATCH hook
+									<button
+										type="button"
+										onClick={() => setShowBulkPatch(true)}
+										className="btn-outline flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 min-h-[44px] text-xs sm:text-sm"
+										title="Patch all selected hosts"
+									>
+										<Wrench className="h-4 w-4 flex-shrink-0" />
+										<span className="hidden sm:inline">Patch selected</span>
+										<span className="sm:hidden">Patch</span>
+									</button>
+								)}
 								<button
 									type="button"
 									onClick={() => setShowBulkAssignModal(true)}
@@ -2698,6 +2715,15 @@ const Hosts = () => {
 				isOpen={showAddModal}
 				onClose={() => setShowAddModal(false)}
 				onSuccess={() => queryClient.invalidateQueries({ queryKey: ["hosts"] })}
+			/>
+
+			{/* CUSTOM-PATCH hook: bulk patch + per-host custom commands */}
+			<BulkPatchLauncher
+				isOpen={showBulkPatch}
+				onClose={() => setShowBulkPatch(false)}
+				selectedIds={selectedHosts}
+				knownHosts={hosts}
+				onDone={() => queryClient.invalidateQueries({ queryKey: ["hosts"] })}
 			/>
 
 			{/* Bulk Assign Modal */}

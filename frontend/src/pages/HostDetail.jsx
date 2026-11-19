@@ -45,6 +45,7 @@ import React, {
 	useState,
 } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import CustomPatchCommandPanel from "../components/custom/CustomPatchCommandPanel"; // CUSTOM-PATCH hook
 import UpdateStatusBadge from "../components/docker/UpdateStatusBadge";
 import HostStatusPills from "../components/HostStatusPills";
 import {
@@ -2034,6 +2035,9 @@ const HostDetail = () => {
 				canManage={canManageHosts()}
 				onRegenerateCredentials={() => setShowCredentialsModal(true)}
 			/>
+
+			{/* CUSTOM-PATCH hook: root command for the next patch run */}
+			<CustomPatchCommandPanel hostId={hostId} />
 
 			{/* Package Statistics Cards */}
 			<div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
