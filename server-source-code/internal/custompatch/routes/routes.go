@@ -44,6 +44,8 @@ func Mount(r chi.Router, dbp database.DBProvider, perms *store.PermissionsStore,
 		r.With(patching, settings).Put("/hosts/{hostId}/patch-command", a.putHost)
 		r.With(patching, settings).Delete("/hosts/{hostId}/patch-command", a.deleteHost)
 		r.With(patching, settings).Post("/hosts/{hostId}/reboot", a.rebootHost)
+		r.With(patching).Get("/autopatch/groups", a.listAutoGroups)
+		r.With(patching, settings).Put("/autopatch/groups/{groupId}", a.putAutoGroup)
 		r.With(patching).Get("/patch-commands", a.listHosts)
 		r.With(patching).Get("/patching/runs/{runId}/command", a.getRun)
 		r.With(patching, settings).Post("/patching/runs/{runId}/command/rearm", a.rearm)

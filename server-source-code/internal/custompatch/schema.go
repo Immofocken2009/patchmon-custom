@@ -20,6 +20,9 @@ import (
 const (
 	tableHostCmd = "custom_pm_host_patch_cmd"
 	tableRunCmd  = "custom_pm_run_patch_cmd"
+
+	tableAutoGroup = "custom_pm_autopatch_group"
+	tableAutoLog   = "custom_pm_autopatch_log"
 )
 
 var schemaStatements = []string{
@@ -42,6 +45,25 @@ var schemaStatements = []string{
 		claimed_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 	)`,
 	`CREATE INDEX IF NOT EXISTS ` + tableRunCmd + `_host_idx ON ` + tableRunCmd + ` (host_id)`,
+	`CREATE TABLE IF NOT EXISTS ` + tableAutoGroup + ` (
+		group_id     TEXT PRIMARY KEY,
+		enabled      BOOLEAN NOT NULL DEFAULT FALSE,
+		cooldown_min INTEGER NOT NULL DEFAULT 30,
+		exclude_pve  BOOLEAN NOT NULL DEFAULT TRUE,
+		set_by       TEXT,
+		created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+		updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+	)`,
+	`CREATE TABLE IF NOT EXISTS ` + tableAutoLog + ` (
+		id          BIGSERIAL PRIMARY KEY,
+		host_id     TEXT NOT NULL,
+		group_id    TEXT NOT NULL,
+		run_id      TEXT NOT NULL,
+		fingerprint TEXT NOT NULL,
+		pending     INTEGER NOT NULL DEFAULT 0,
+		created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+	)`,
+	`CREATE INDEX IF NOT EXISTS ` + tableAutoLog + `_host_idx ON ` + tableAutoLog + ` (host_id, created_at DESC)`,
 }
 
 var (

@@ -20,6 +20,8 @@ done < custom/hooks.txt
 for f in \
   server-source-code/internal/custompatch/dispatch.go \
   server-source-code/internal/custompatch/routes/routes.go \
+  server-source-code/internal/custompatch/autopatch/runner.go \
+  frontend/src/components/custom/AutoPatchGroupsPanel.jsx \
   agent-source-code/cmd/patchmon-agent/commands/custom_command.go \
   frontend/src/components/custom/BulkPatchLauncher.jsx \
   frontend/src/components/custom/CustomPatchCommandPanel.jsx \

@@ -5,8 +5,9 @@ import { useToast } from "../../contexts/ToastContext";
 import { customErrorMessage, customPatchAPI } from "../../utils/customPatchApi";
 import ModalPortal from "../ui/ModalPortal";
 
-const looksLikeProxmox = (name, kernel) =>
-	/pve/i.test(kernel || "") || /^pve/i.test(name || "");
+// LXC containers report the kernel of their node (...-pve), so only the host
+// name can tell a node from a container.
+const looksLikeProxmox = (name) => /^pve/i.test(name || "");
 
 /**
  * "Reboot host" button with a type-the-name confirmation. The server refuses
@@ -28,7 +29,7 @@ export default function RebootHostButton({
 	const [error, setError] = useState("");
 
 	const name = hostName || hostId;
-	const proxmox = looksLikeProxmox(name, kernelVersion);
+	const proxmox = looksLikeProxmox(name);
 
 	const reboot = useMutation({
 		mutationFn: () => customPatchAPI.rebootHost(hostId),

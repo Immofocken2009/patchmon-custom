@@ -51,6 +51,8 @@ import { useConfirm } from "../contexts/ConfirmContext";
 import { useSettings } from "../contexts/SettingsContext";
 import { useToast } from "../contexts/ToastContext";
 import { searchWithoutTab, useTabParam } from "../hooks/useTabParam";
+// CUSTOM-PATCH hook
+import AutoPatchGroupsPanel from "../components/custom/AutoPatchGroupsPanel";
 import { adminHostsAPI, formatDate, hostGroupsAPI } from "../utils/api";
 import { patchingAPI } from "../utils/patchingApi";
 import { hasExtraDependencies } from "../utils/patchRun";
@@ -537,6 +539,8 @@ const Patching = () => {
 				) : (
 					<PoliciesTab />
 				))}
+			{/* CUSTOM-PATCH hook */}
+			{activeTab === "policies" && !policiesLocked && <AutoPatchGroupsPanel />}
 
 			{/* Flow 7: Approve wizard - single-row Approve/Skip & Patch and
 			    bulk Approve selected both route through here. Step 3 only

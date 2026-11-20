@@ -15,6 +15,9 @@ export const customPatchAPI = {
 		api.get("/custom/patch-commands", {
 			params: { host_ids: hostIds.join(",") },
 		}),
+	listAutoGroups: () => api.get("/custom/autopatch/groups"),
+	setAutoGroup: (groupId, body) =>
+		api.put(`/custom/autopatch/groups/${encodeURIComponent(groupId)}`, body),
 	rebootHost: (hostId) =>
 		api.post(`/custom/hosts/${encodeURIComponent(hostId)}/reboot`),
 	getRunCommand: (runId) =>
