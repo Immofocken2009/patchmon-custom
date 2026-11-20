@@ -99,7 +99,6 @@ export default function CustomPatchCommandPanel({ hostId }) {
 						<RebootHostButton
 							hostId={hostId}
 							hostName={data.friendly_name}
-							kernelVersion={data.kernel_version}
 							capable={!!data.reboot_capable}
 							agentVersion={data.agent_version}
 						/>

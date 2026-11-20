@@ -31,6 +31,8 @@ import {
 	useNavigate,
 	useSearchParams,
 } from "react-router-dom";
+// CUSTOM-PATCH hook
+import AutoPatchGroupsPanel from "../components/custom/AutoPatchGroupsPanel";
 import { CompactPackageSummary } from "../components/PackageListDisplay";
 import { PatchRunStatusBadge } from "../components/PatchRunStatusBadge";
 import PatchWizard from "../components/PatchWizard";
@@ -51,8 +53,6 @@ import { useConfirm } from "../contexts/ConfirmContext";
 import { useSettings } from "../contexts/SettingsContext";
 import { useToast } from "../contexts/ToastContext";
 import { searchWithoutTab, useTabParam } from "../hooks/useTabParam";
-// CUSTOM-PATCH hook
-import AutoPatchGroupsPanel from "../components/custom/AutoPatchGroupsPanel";
 import { adminHostsAPI, formatDate, hostGroupsAPI } from "../utils/api";
 import { patchingAPI } from "../utils/patchingApi";
 import { hasExtraDependencies } from "../utils/patchRun";

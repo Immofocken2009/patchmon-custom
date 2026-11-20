@@ -17,7 +17,6 @@ const looksLikeProxmox = (name) => /^pve/i.test(name || "");
 export default function RebootHostButton({
 	hostId,
 	hostName,
-	kernelVersion,
 	capable,
 	agentVersion,
 }) {
