@@ -26,13 +26,14 @@ type api struct {
 	audit   *store.AuditLogsStore
 	agents  agentMessenger
 	reboots *rebootGuard
+	updater *updaterClient
 }
 
 // Mount registers the routes below /custom on r (must be the authenticated group).
 // Reading and writing need can_manage_patching; setting a command additionally
 // needs can_manage_settings, because a command runs as root on the host.
 func Mount(r chi.Router, dbp database.DBProvider, perms *store.PermissionsStore, audit *store.AuditLogsStore, agents *agentregistry.Registry) {
-	a := &api{dbp: dbp, audit: audit, reboots: &rebootGuard{}}
+	a := &api{dbp: dbp, audit: audit, reboots: &rebootGuard{}, updater: newUpdaterFromEnv()}
 	if agents != nil {
 		a.agents = agents
 	}
@@ -44,6 +45,8 @@ func Mount(r chi.Router, dbp database.DBProvider, perms *store.PermissionsStore,
 		r.With(patching, settings).Put("/hosts/{hostId}/patch-command", a.putHost)
 		r.With(patching, settings).Delete("/hosts/{hostId}/patch-command", a.deleteHost)
 		r.With(patching, settings).Post("/hosts/{hostId}/reboot", a.rebootHost)
+		r.With(settings).Get("/updater/status", a.updaterStatus)
+		r.With(settings).Post("/updater/run", a.updaterRun)
 		r.With(patching).Get("/autopatch/groups", a.listAutoGroups)
 		r.With(patching, settings).Put("/autopatch/groups/{groupId}", a.putAutoGroup)
 		r.With(patching).Get("/patch-commands", a.listHosts)

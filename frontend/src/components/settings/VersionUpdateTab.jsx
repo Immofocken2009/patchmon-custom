@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { formatDate, settingsAPI, versionAPI } from "../../utils/api";
+// CUSTOM-PATCH hook
+import CustomUpdaterPanel from "../custom/CustomUpdaterPanel";
 
 const VersionUpdateTab = () => {
 	const queryClient = useQueryClient();
@@ -309,6 +311,8 @@ const VersionUpdateTab = () => {
 					</div>
 				)}
 			</div>
+			{/* CUSTOM-PATCH hook */}
+			<CustomUpdaterPanel />
 		</div>
 	);
 };

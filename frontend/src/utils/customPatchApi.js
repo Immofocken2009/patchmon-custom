@@ -15,6 +15,8 @@ export const customPatchAPI = {
 		api.get("/custom/patch-commands", {
 			params: { host_ids: hostIds.join(",") },
 		}),
+	updaterStatus: () => api.get("/custom/updater/status"),
+	updaterRun: () => api.post("/custom/updater/run"),
 	listAutoGroups: () => api.get("/custom/autopatch/groups"),
 	setAutoGroup: (groupId, body) =>
 		api.put(`/custom/autopatch/groups/${encodeURIComponent(groupId)}`, body),

@@ -7,3 +7,4 @@
 1 server-source-code/internal/queue/jobs.go
 2 server-source-code/internal/server/router.go
 2 frontend/src/pages/Patching.jsx
+2 frontend/src/components/settings/VersionUpdateTab.jsx

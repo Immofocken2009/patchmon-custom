@@ -1,0 +1,18 @@
+[Unit]
+Description=PatchMon custom build updater
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=HOME=/root
+EnvironmentFile=/etc/patchmon-updater.env
+ExecStart=/usr/bin/python3 /opt/patchmon-updater/updater.py
+Restart=on-failure
+RestartSec=5
+# It needs root for docker and for the gh credentials in /root.
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

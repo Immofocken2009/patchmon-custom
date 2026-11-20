@@ -1,5 +1,8 @@
 # Updating to a new upstream release
 
+Short way: Settings > Server Version > "Apply update, build and deploy" (see README, "One-click update").
+The manual steps below are for rebase conflicts and as a fallback.
+
 1. `custom/scripts/check-upstream.sh` (or let the scheduled workflow do it).
    It rebases the patch series onto the newest upstream tag in a throw-away
    worktree, runs `custom/scripts/test.sh` and leaves branch `custom/<tag>` locally.

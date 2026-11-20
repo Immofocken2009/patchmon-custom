@@ -7,3 +7,7 @@
 services:
   server:
     image: ${PATCHMON_SERVER_IMAGE:-ghcr.io/patchmon/patchmon-server:latest}
+    # One-click update (custom/updater): where the host service listens and its token.
+    environment:
+      CUSTOM_UPDATER_URL: ${CUSTOM_UPDATER_URL:-}
+      CUSTOM_UPDATER_TOKEN: ${CUSTOM_UPDATER_TOKEN:-}

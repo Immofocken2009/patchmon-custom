@@ -15,6 +15,9 @@ trap cleanup EXIT
 echo "==> hooks"
 custom/scripts/verify-hooks.sh
 
+echo "==> updater (python)"
+python3 -I custom/updater/test_updater.py
+
 docker network create "$NET" >/dev/null
 docker run -d --name "$DB" --network "$NET" -e POSTGRES_USER=t -e POSTGRES_PASSWORD=t -e POSTGRES_DB=t postgres:17-alpine >/dev/null
 for _ in $(seq 1 40); do docker exec "$DB" pg_isready -U t >/dev/null 2>&1 && break; sleep 1; done

@@ -71,6 +71,8 @@ func setupWith(t *testing.T, agents *fakeAgents) (http.Handler, func(method, pat
 	r.Put("/hosts/{hostId}/patch-command", a.putHost)
 	r.Delete("/hosts/{hostId}/patch-command", a.deleteHost)
 	r.Get("/patch-commands", a.listHosts)
+	r.Get("/updater/status", a.updaterStatus)
+	r.Post("/updater/run", a.updaterRun)
 	r.Get("/patching/runs/{runId}/command", a.getRun)
 	r.Post("/patching/runs/{runId}/command/rearm", a.rearm)
 	do := func(method, path, body string) (int, map[string]any) {

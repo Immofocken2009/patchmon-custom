@@ -49,3 +49,37 @@ written to the audit log with the command's SHA-256. The command text is never
 echoed into the run output (only its hash). There is deliberately no per-host
 opt-in file: anyone who controls PatchMon or its database gets root on every host
 that runs a `-custom` agent.
+
+## One-click update (Settings > Server Version)
+
+After an official PatchMon release, one button applies it to the custom build:
+rebase the patch series, let the GitHub Action test and build the image, back up
+the database, deploy, wait until the server is healthy (and switch back if it
+never is). The button does nothing else and takes no input.
+
+How it is wired: the work is done by a small service on the Docker host
+(`custom/updater/updater.py`, systemd unit `patchmon-updater`), never by the
+PatchMon container, so PatchMon itself gets neither Docker access nor a GitHub
+token. PatchMon only relays two calls (`status`, `run`) with a shared secret.
+The service listens only on the gateway address of the compose network.
+
+Install once on the host (needs python3, git, docker and `gh auth login` for root,
+the GitHub token must be able to push to the repo and read packages):
+
+```bash
+sudo custom/updater/install.sh /opt/patchmon
+cp custom/deploy/compose.custom.yml /opt/patchmon/compose.custom.yml
+cd /opt/patchmon && docker compose up -d server
+```
+
+What the button does next, decided by the service:
+
+- newer upstream release: `full` (rebase onto it, push `custom/vX.Y.Z` and tag
+  `custom-X.Y.Z-1`, wait for the build, deploy `X.Y.Z-custom.1`)
+- newer custom image of the same release: `deploy` only
+- rebase conflict: nothing is pushed, the UI shows the conflicting files, resolve
+  by hand as described in UPGRADE.md
+- it never goes to an older upstream base than the running one
+
+Status and progress are shown on the same page; the job state survives a restart
+of the service (`/var/lib/patchmon-updater/state.json`).
